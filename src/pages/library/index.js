@@ -31,6 +31,7 @@ let expanded = new Set(),
   confirmTask,
   toastTimer,
   reloadTimer,
+  pageObserver,
   version = 0;
 const cards = createCards({
   isCaptured: (id) => captures.has(id),
@@ -179,8 +180,45 @@ function emptyState(title, detail, glyph, actionKey, callback) {
   box.append(b);
   return box;
 }
+function stopPaging() {
+  pageObserver?.disconnect();
+  pageObserver = null;
+  $('#progress').hidden = true;
+}
+function renderBookmarkPages(root, bookmarks) {
+  const progress = $('#progress');
+  let shown = 0;
+  function append() {
+    const end = Math.min(limit, bookmarks.length);
+    const batch = document.createDocumentFragment();
+    for (; shown < end; shown++) batch.append(cards.card(bookmarks[shown]));
+    root.append(batch);
+    if (shown === bookmarks.length) stopPaging();
+    else {
+      progress.hidden = false;
+      progress.textContent = t('shownOf', shown, bookmarks.length);
+      pageObserver.observe(root.lastElementChild);
+    }
+  }
+  if (bookmarks.length > limit) {
+    pageObserver = new IntersectionObserver(
+      (entries, observer) => {
+        if (
+          !entries.some((entry) => entry.isIntersecting && entry.target === root.lastElementChild)
+        )
+          return;
+        observer.disconnect();
+        limit += PAGE;
+        append();
+      },
+      { rootMargin: '0px 0px 320px 0px' },
+    );
+  }
+  append();
+}
 function results() {
   if (!tree) return;
+  stopPaging();
   closeMenu();
   cards.clear();
   const root = $('#results');
@@ -225,7 +263,7 @@ function results() {
     summaries.push(countText(n, 'folder'));
   }
   $('#summary').textContent = summaries.join('  ·  ');
-  if (filtered.length) root.append(...filtered.slice(0, limit).map(cards.card));
+  if (filtered.length) renderBookmarkPages(root, filtered);
   else if (term || type !== 'all')
     root.append(
       emptyState('noResults', 'emptyFilter', 'search', 'clearFilters', () => navigate(scope)),
@@ -246,8 +284,6 @@ function results() {
         () => edit('add'),
       ),
     );
-  $('#pagination').hidden = filtered.length <= limit;
-  $('#progress').textContent = t('shownOf', Math.min(filtered.length, limit), filtered.length);
   root.setAttribute('aria-busy', 'false');
 }
 function render() {
@@ -335,6 +371,7 @@ async function reload() {
     render();
   } catch {
     if (seq !== version) return;
+    stopPaging();
     $('#heading').textContent = t('libraryError');
     $('#results').replaceChildren(
       emptyState('libraryError', 'unavailable', 'bookmark', 'reload', reload),
@@ -380,10 +417,6 @@ function init() {
       localStorage.setItem('view', view);
       results();
     };
-  $('#load-more').onclick = () => {
-    limit += PAGE;
-    results();
-  };
   $('#editor-form').onsubmit = submit;
   $('#address').oninput = () => $('#address').setCustomValidity('');
   $('#confirm-action').onclick = async () => {

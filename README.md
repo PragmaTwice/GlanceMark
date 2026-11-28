@@ -10,7 +10,7 @@ Keep the unpacked directory at the same path when updating. Chrome associates an
 
 ## Using the library
 
-- Browse Chrome’s folder tree, search titles and URLs in the selected collection, filter videos or web pages, and switch between the grid and list.
+- Browse Chrome’s folder tree, search titles and URLs in the selected collection, filter videos or web pages, and switch between the grid and list. Scroll toward the bottom to see the next batch of bookmarks.
 - YouTube video links get thumbnails automatically. For other web pages, choose **Get cover** to grant access to that site. Some publishers serve images from a separate host and require another grant. **Retry cover** checks again after a failed request.
 - To save a frame, visit the page and click the GlanceMark toolbar icon. **Use current view** saves the current viewport. **Bookmark & capture** also creates a native bookmark. When a URL has multiple bookmarks, select the one to update.
 - **Screenshots** groups manually captured covers. Use the bookmark menu to edit, move, delete, or restore its automatic cover.

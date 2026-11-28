@@ -16,6 +16,63 @@ async function until(check, message) {
   throw new Error(message);
 }
 
+async function checkScrolling(page) {
+  await page.evaluate(async () => {
+    const folder = await chrome.bookmarks.create({ title: 'Scroll shelf' });
+    await Promise.all(
+      Array.from({ length: 121 }, (_, i) =>
+        chrome.bookmarks.create({
+          parentId: folder.id,
+          title: (i % 2 === 0 ? 'Even' : 'Odd') + ' entry ' + i,
+          url: 'https://scroll.example.test/' + i,
+        }),
+      ),
+    );
+  });
+  const shelf = page.locator('.folder-button').filter({ hasText: 'Scroll shelf' });
+  await shelf.filter({ hasText: '121' }).click();
+  const cards = page.locator('#results .card');
+  assert.equal(await cards.count(), 48);
+  const first = await cards.first().elementHandle();
+  async function scrollFor(count) {
+    const position = await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      return window.scrollY;
+    });
+    await page.waitForFunction(
+      (n) => document.querySelectorAll('#results .card').length === n,
+      count,
+    );
+    assert.ok(Math.abs((await page.evaluate(() => window.scrollY)) - position) <= 1);
+  }
+  await scrollFor(96);
+  await scrollFor(121);
+  assert.ok(
+    await first.evaluate((el) => el === document.querySelector('#results').firstElementChild),
+  );
+  const links = await cards
+    .locator('.card-link')
+    .evaluateAll((elements) => elements.map((el) => el.href));
+  assert.equal(new Set(links).size, 121);
+  assert.equal(await page.locator('#progress').isHidden(), true);
+  await first.dispose();
+
+  await page.locator('#search').fill('Even entry');
+  await page.locator('#list').click();
+  assert.equal(await cards.count(), 48);
+  await scrollFor(61);
+  assert.equal(await cards.filter({ hasText: 'Even entry' }).count(), 61);
+  await page
+    .getByRole('button', { name: /Screenshots/ })
+    .first()
+    .click();
+  assert.equal(await cards.count(), 0);
+  assert.equal(await page.locator('#progress').isHidden(), true);
+  console.log(
+    'PASS automatic scrolling in grid and filtered list, stable cards and scroll position',
+  );
+}
+
 async function main() {
   const extension = path.resolve(import.meta.dirname, '../../src');
   const pixels = fs.readFileSync(path.join(extension, 'assets/icon-128.png'));
@@ -235,6 +292,7 @@ async function main() {
     if (process.env.GLANCEMARK_SCREENSHOT)
       await page.screenshot({ path: process.env.GLANCEMARK_SCREENSHOT });
     console.log('PASS YouTube thumbnail fallback, video filter and cached covers after reload');
+    await checkScrolling(page);
     assert.deepEqual(errors, []);
     console.log('PASS URL invalidation, deletion cleanup, native folder and bookmark creation');
   } finally {
