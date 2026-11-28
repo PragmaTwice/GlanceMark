@@ -26,7 +26,8 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, confirmAct
   function paintCard(card) {
     const checked = selected.has(card.dataset.bookmarkId);
     card.classList.toggle('selected', checked);
-    card.querySelector('.select-bookmark').checked = checked;
+    const checkbox = card.querySelector('.select-bookmark');
+    if (checkbox) checkbox.checked = checked;
   }
   function updateSelection() {
     for (const card of document.querySelectorAll('.card[draggable="true"]')) paintCard(card);
@@ -60,6 +61,10 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, confirmAct
     if (item.managed) return;
     card.draggable = true;
     card.querySelector('.card-link').draggable = false;
+    card.classList.toggle('selected', selected.has(item.id));
+  }
+  function addCheckbox(card, item) {
+    if (item.managed) return;
     const checkbox = make('input', 'select-bookmark');
     checkbox.type = 'checkbox';
     label(checkbox, t('selectBookmark', item.title || item.url));
@@ -94,7 +99,7 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, confirmAct
     const anchor = getTree().byId.get(card.dataset.bookmarkId);
     if (!anchor || anchor.parentId !== drag.commonParent) return null;
     const rect = card.getBoundingClientRect();
-    const after = card.parentElement.classList.contains('list')
+    const after = card.closest('.results').classList.contains('list')
       ? event.clientY >= rect.top + rect.height / 2
       : event.clientX >= rect.left + rect.width / 2;
     return {
@@ -272,6 +277,7 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, confirmAct
   return {
     bind,
     prepareCard,
+    addCheckbox,
     setItems,
     clearSelection,
     get active() {

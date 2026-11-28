@@ -20,6 +20,10 @@ export async function checkBulkActions(page, origin, until) {
     return { folder, ids, internal };
   }, origin);
   const card = (id) => page.locator(`.card[data-bookmark-id="${id}"]`);
+  async function checkCard(id) {
+    await card(id).scrollIntoViewIfNeeded();
+    await card(id).getByRole('checkbox').check();
+  }
   const activeTab = () =>
     page.evaluate(
       async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0].id,
@@ -39,7 +43,7 @@ export async function checkBulkActions(page, origin, until) {
   const context = page.context();
   const originalPages = new Set(context.pages());
 
-  await card(ids[0]).locator('input').check();
+  await checkCard(ids[0]);
   await card(ids[15])
     .locator('.card-link')
     .click({ modifiers: ['Shift'] });
@@ -49,7 +53,7 @@ export async function checkBulkActions(page, origin, until) {
   assert.equal(context.pages().length, originalPages.size);
   await page.locator('#clear-selection').click();
 
-  for (const id of [ids[0], ids[1], internal]) await card(id).locator('input').check();
+  for (const id of [ids[0], ids[1], internal]) await checkCard(id);
   await page.locator('#open-selection').click();
   await until(() => {
     const newUrls = context
@@ -85,8 +89,8 @@ export async function checkBulkActions(page, origin, until) {
   assert.equal(await page.locator('#selection-bar').isHidden(), true);
 
   // Native edits while the confirmation is open must not retarget the delete operation.
-  await card(ids[2]).locator('input').check();
-  await card(ids[3]).locator('input').check();
+  await checkCard(ids[2]);
+  await checkCard(ids[3]);
   await page.locator('#delete-selection').click();
   await page.evaluate((id) => chrome.bookmarks.remove(id), ids[2]);
   await page.locator('#confirm-action').click();

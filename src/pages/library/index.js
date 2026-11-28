@@ -1,4 +1,5 @@
 import { createCards } from './cards.js';
+import { createCardLayout } from './card-layout.js';
 import { createOrganizer } from './organize.js';
 import { renderNavigation } from './navigation.js';
 import { webUrl, isVideo, indexTree, defaultFolder } from '../../shared/model.js';
@@ -17,13 +18,11 @@ import {
   request,
 } from '../../shared/ui.js';
 
-const PAGE = 48;
 let tree,
   captures = new Set(),
   scope = 'all',
   type = 'all',
-  query = '',
-  limit = PAGE;
+  query = '';
 let sort = localStorage.getItem('sort') || 'new',
   view = localStorage.getItem('view') === 'list' ? 'list' : 'grid';
 let expanded = new Set(),
@@ -32,7 +31,6 @@ let expanded = new Set(),
   confirmTask,
   toastTimer,
   reloadTimer,
-  pageObserver,
   version = 0;
 const organizer = createOrganizer({
   getTree: () => tree,
@@ -51,7 +49,9 @@ const cards = createCards({
   toast,
   onPermissionChanged: results,
   prepareCard: organizer.prepareCard,
+  addCheckbox: organizer.addCheckbox,
 });
+const layout = createCardLayout($('#results'), cards);
 
 function toast(message) {
   clearTimeout(toastTimer);
@@ -71,11 +71,10 @@ function navigate(next) {
   scope = next;
   type = 'all';
   query = '';
-  limit = PAGE;
   $('#search').value = '';
   drawer(false);
-  render();
   window.scrollTo(0, 0);
+  render();
 }
 
 function selection() {
@@ -94,7 +93,6 @@ function filters() {
       el.setAttribute('aria-pressed', String(id === type));
       el.onclick = () => {
         type = id;
-        limit = PAGE;
         results();
         $('#filters').children[['all', 'videos', 'pages'].indexOf(id)].focus();
       };
@@ -194,50 +192,10 @@ function emptyState(title, detail, glyph, actionKey, callback) {
   box.append(b);
   return box;
 }
-function stopPaging() {
-  pageObserver?.disconnect();
-  pageObserver = null;
-  $('#progress').hidden = true;
-}
-function renderBookmarkPages(root, bookmarks) {
-  const progress = $('#progress');
-  let shown = 0;
-  function append() {
-    const end = Math.min(limit, bookmarks.length);
-    const batch = document.createDocumentFragment();
-    for (; shown < end; shown++) batch.append(cards.card(bookmarks[shown]));
-    root.append(batch);
-    if (shown === bookmarks.length) stopPaging();
-    else {
-      progress.hidden = false;
-      progress.textContent = t('shownOf', shown, bookmarks.length);
-      pageObserver.observe(root.lastElementChild);
-    }
-  }
-  if (bookmarks.length > limit) {
-    pageObserver = new IntersectionObserver(
-      (entries, observer) => {
-        if (
-          !entries.some((entry) => entry.isIntersecting && entry.target === root.lastElementChild)
-        )
-          return;
-        observer.disconnect();
-        limit += PAGE;
-        append();
-      },
-      { rootMargin: '0px 0px 320px 0px' },
-    );
-  }
-  append();
-}
 function results() {
   if (!tree) return;
-  stopPaging();
   closeMenu();
-  cards.clear();
   const root = $('#results');
-  root.replaceChildren();
-  root.className = view === 'list' ? 'results list' : 'results';
   filters();
   const base = selection();
   const term = query.trim().toLocaleLowerCase();
@@ -279,8 +237,10 @@ function results() {
     summaries.push(countText(n, 'folder'));
   }
   $('#summary').textContent = summaries.join('  ·  ');
-  if (filtered.length) renderBookmarkPages(root, filtered);
-  else if (term || type !== 'all')
+  layout.show(filtered, view);
+  root.setAttribute('aria-busy', 'false');
+  if (filtered.length) return;
+  if (term || type !== 'all')
     root.append(
       emptyState('noResults', 'emptyFilter', 'search', 'clearFilters', () => navigate(scope)),
     );
@@ -300,7 +260,6 @@ function results() {
         () => edit('add'),
       ),
     );
-  root.setAttribute('aria-busy', 'false');
 }
 function render() {
   renderNavigation({ tree, captures, scope, expanded, navigate });
@@ -389,7 +348,7 @@ async function reload() {
     render();
   } catch {
     if (seq !== version) return;
-    stopPaging();
+    layout.show([], view);
     $('#heading').textContent = t('libraryError');
     $('#results').replaceChildren(
       emptyState('libraryError', 'unavailable', 'bookmark', 'reload', reload),
@@ -417,7 +376,6 @@ function init() {
     b.onclick = () => b.closest('dialog').close();
   $('#search').oninput = () => {
     query = $('#search').value;
-    limit = PAGE;
     results();
   };
   $('#clear-search').onclick = () => {

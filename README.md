@@ -10,7 +10,7 @@ Keep the unpacked directory at the same path when updating. Chrome associates an
 
 ## Using the library
 
-- Browse Chrome’s folder tree, search titles and URLs in the selected collection, filter videos or web pages, and switch between the grid and list. Scroll toward the bottom to see the next batch of bookmarks.
+- Browse Chrome’s folder tree, search titles and URLs, and switch between the grid and list. The scrollbar spans every matching bookmark immediately. Up to 1,000 matches get lightweight cards for all titles. Larger collections render only nearby rows. Covers load as cards approach the viewport in either mode.
 - Drag a card beside another bookmark in the same folder to reorder it. The insertion line marks the drop position. Reordering switches the view to **Bookmark order** and saves the new order in Chrome.
 - Drag a card onto a sidebar folder to move it. Hover over a collapsed folder to reveal its children. Use the card checkboxes or Ctrl-click (Cmd-click on Mac) to select several bookmarks, or Shift-click to select a range. Drag any selected card to move the group in its displayed order. **Move to folder** also works with a keyboard or touch screen.
 - In the selection bar, **Open tabs** opens selected HTTP and HTTPS pages in the background. Opening 15 or more tabs asks for confirmation. **Delete** shows how many native bookmarks will be removed before you confirm. Their cached covers are removed as well.

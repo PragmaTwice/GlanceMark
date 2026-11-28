@@ -428,6 +428,25 @@
   grid-template-columns: repeat(auto-fill, minmax(min(238px, 100%), 1fr));
   gap: 19px;
 }
+.results.virtual {
+  position: relative;
+  align-content: start;
+  overflow-anchor: none;
+}
+.virtual-row {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  grid-template-columns: inherit;
+  column-gap: inherit;
+}
+.list .virtual-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Reserve both title lines so all virtual rows keep the measured height, including after hydration. */
+.virtual-row .card h2 {
+  min-block-size: 2lh;
+}
 .card {
   border: 1px solid #dbe0d5;
   background: #fff;
@@ -787,12 +806,6 @@ body:has(#selection-bar:not([hidden])) .toast {
   margin: 8px auto 17px;
   color: var(--muted);
   max-width: 410px;
-}
-.pagination {
-  text-align: center;
-  margin-top: 25px;
-  font-size: 12px;
-  color: var(--muted);
 }
 .card-menu {
   position: fixed;

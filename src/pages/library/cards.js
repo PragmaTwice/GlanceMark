@@ -2,14 +2,22 @@ import { isVideo, siteName } from '../../shared/model.js';
 import { getCover } from '../../shared/cache.js';
 import { t, make, icon, button, label, request } from '../../shared/ui.js';
 
-export function createCards({ isCaptured, showMenu, toast, onPermissionChanged, prepareCard }) {
-  const assets = new Set(),
+export function createCards({
+  isCaptured,
+  showMenu,
+  toast,
+  onPermissionChanged,
+  prepareCard,
+  addCheckbox,
+}) {
+  const assets = new Map(),
     cardData = new WeakMap();
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries)
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && entry.target.isConnected && cardData.has(entry.target)) {
           observer.unobserve(entry.target);
+          activate(entry.target);
           loadCover(entry.target);
         }
     },
@@ -25,8 +33,7 @@ export function createCards({ isCaptured, showMenu, toast, onPermissionChanged, 
     }
   }
   function card(item) {
-    const site = siteName(item.url) || t('unnamedSite'),
-      video = isVideo(item.url);
+    const site = siteName(item.url) || t('unnamedSite');
     const el = make('article', 'card'),
       link = make('a', 'card-link');
     if (safeLink(item.url)) {
@@ -50,35 +57,44 @@ export function createCards({ isCaptured, showMenu, toast, onPermissionChanged, 
     const tone = Array.from(site).reduce((sum, char) => sum + char.charCodeAt(0), 0) % 6;
     const cover = make('div', 'cover tone-' + tone);
     cover.setAttribute('aria-hidden', 'true');
-    cover.append(make('span', 'monogram', site.slice(0, 2).toLocaleUpperCase()));
-    const badge = make('span', 'type-mark');
-    badge.append(icon(isCaptured(item.id) ? 'camera' : 'play'));
-    badge.hidden = !video && !isCaptured(item.id);
-    cover.append(badge);
     const body = make('div', 'card-body'),
-      siteLine = make('div', 'site-line');
-    siteLine.append(icon('web'), make('span', '', site));
+      siteLine = make('div', 'site-line', site);
     body.append(siteLine, make('h2', '', title));
     link.append(cover, body);
     link.title = title;
+    el.append(link);
+    prepareCard(el, item);
+    cardData.set(el, { item, cover, siteLine });
+    observer.observe(el);
+    return el;
+  }
+  // A shell already has a working link, title, and the same dimensions as the interactive card.
+  function activate(el) {
+    const data = cardData.get(el);
+    if (!data || data.actions) return;
+    const { item, cover, siteLine } = data;
+    cover.append(make('span', 'monogram', siteLine.textContent.slice(0, 2).toLocaleUpperCase()));
+    const badge = make('span', 'type-mark');
+    badge.append(icon(isCaptured(item.id) ? 'camera' : 'play'));
+    badge.hidden = !isVideo(item.url) && !isCaptured(item.id);
+    cover.append(badge);
+    siteLine.prepend(icon('web'));
     const actions = make('div', 'card-actions'),
       menu = button('icon-button options', 'more');
-    label(menu, t('more', title));
+    label(menu, t('more', item.title || item.url));
     menu.setAttribute('aria-expanded', 'false');
     menu.onclick = () => showMenu(menu, item);
     actions.append(menu);
-    el.append(link, actions);
-    prepareCard(el, item);
-    cardData.set(el, { item, cover, actions, badge });
-    observer.observe(el);
-    return el;
+    el.append(actions);
+    addCheckbox(el, item);
+    Object.assign(data, { actions, badge });
   }
   function displayBlob(el, record) {
     if (!el.isConnected || !record?.blob) return;
     const { cover, badge } = cardData.get(el),
       img = make('img');
     const url = URL.createObjectURL(record.blob);
-    assets.add(url);
+    assets.set(el, url);
     img.alt = '';
     img.draggable = false;
     img.src = url;
@@ -131,9 +147,17 @@ export function createCards({ isCaptured, showMenu, toast, onPermissionChanged, 
   }
   return {
     card,
+    activate,
+    release(el) {
+      observer.unobserve(el);
+      const url = assets.get(el);
+      if (url) URL.revokeObjectURL(url);
+      assets.delete(el);
+      cardData.delete(el);
+    },
     clear() {
       observer.disconnect();
-      for (const url of assets) URL.revokeObjectURL(url);
+      for (const url of assets.values()) URL.revokeObjectURL(url);
       assets.clear();
     },
   };

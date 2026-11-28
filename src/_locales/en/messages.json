@@ -217,17 +217,6 @@
       }
     }
   },
-  "shownOf": {
-    "message": "$arg1$ of $arg2$ bookmarks",
-    "placeholders": {
-      "arg1": {
-        "content": "$1"
-      },
-      "arg2": {
-        "content": "$2"
-      }
-    }
-  },
   "video": {
     "message": "Video"
   },
