@@ -72,6 +72,28 @@
   "newest": {
     "message": "Newest first"
   },
+  "bookmarkOrder": { "message": "Bookmark order" },
+  "selectBookmark": {
+    "message": "Select $name$",
+    "placeholders": { "name": { "content": "$1" } }
+  },
+  "selectedCount": {
+    "message": "$count$ selected",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "moveToFolder": { "message": "Move to folder" },
+  "move": { "message": "Move" },
+  "clearSelection": { "message": "Clear selection" },
+  "dragHelp": { "message": "Drop beside a bookmark in the same folder, or onto a folder." },
+  "orderSaved": { "message": "Bookmark order saved" },
+  "movedTo": {
+    "message": "Moved to $folder$",
+    "placeholders": { "folder": { "content": "$1" } }
+  },
+  "moveIncomplete": {
+    "message": "Move interrupted after $done$ of $total$ bookmarks. Check the current order and try again.",
+    "placeholders": { "done": { "content": "$1" }, "total": { "content": "$2" } }
+  },
   "oldest": {
     "message": "Oldest first"
   },

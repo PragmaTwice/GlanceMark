@@ -2,7 +2,7 @@ import { isVideo, siteName } from '../../shared/model.js';
 import { getCover } from '../../shared/cache.js';
 import { t, make, icon, button, label, request } from '../../shared/ui.js';
 
-export function createCards({ isCaptured, showMenu, toast, onPermissionChanged }) {
+export function createCards({ isCaptured, showMenu, toast, onPermissionChanged, prepareCard }) {
   const assets = new Set(),
     cardData = new WeakMap();
   const observer = new IntersectionObserver(
@@ -68,6 +68,7 @@ export function createCards({ isCaptured, showMenu, toast, onPermissionChanged }
     menu.onclick = () => showMenu(menu, item);
     actions.append(menu);
     el.append(link, actions);
+    prepareCard(el, item);
     cardData.set(el, { item, cover, actions, badge });
     observer.observe(el);
     return el;
@@ -79,6 +80,7 @@ export function createCards({ isCaptured, showMenu, toast, onPermissionChanged }
     const url = URL.createObjectURL(record.blob);
     assets.add(url);
     img.alt = '';
+    img.draggable = false;
     img.src = url;
     cover.insertBefore(img, badge);
     cover.title = t({ capture: 'screenshot', video: 'videoImage', page: 'siteImage' }[record.kind]);

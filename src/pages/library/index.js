@@ -1,4 +1,5 @@
 import { createCards } from './cards.js';
+import { createOrganizer } from './organize.js';
 import { renderNavigation } from './navigation.js';
 import { webUrl, isVideo, indexTree, defaultFolder } from '../../shared/model.js';
 import { capturedIds } from '../../shared/cache.js';
@@ -33,11 +34,22 @@ let expanded = new Set(),
   reloadTimer,
   pageObserver,
   version = 0;
+const organizer = createOrganizer({
+  getTree: () => tree,
+  useBookmarkOrder: () => {
+    sort = 'manual';
+    $('#sort').value = sort;
+    localStorage.setItem('sort', sort);
+  },
+  refresh: reload,
+  toast,
+});
 const cards = createCards({
   isCaptured: (id) => captures.has(id),
   showMenu,
   toast,
   onPermissionChanged: results,
+  prepareCard: organizer.prepareCard,
 });
 
 function toast(message) {
@@ -54,6 +66,7 @@ function drawer(open) {
   if (open) $('#close-side').focus();
 }
 function navigate(next) {
+  organizer.clearSelection();
   scope = next;
   type = 'all';
   query = '';
@@ -232,14 +245,16 @@ function results() {
       (!term || (item.title + ' ' + item.url).toLocaleLowerCase().includes(term)) &&
       (type === 'all' || (type === 'videos') === isVideo(item.url)),
   );
-  filtered.sort(
-    sort === 'az'
-      ? (a, b) =>
-          (a.title || a.url).localeCompare(b.title || b.url, chrome.i18n.getUILanguage(), {
-            numeric: true,
-          })
-      : (a, b) => (sort === 'old' ? 1 : -1) * ((a.dateAdded || 0) - (b.dateAdded || 0)),
-  );
+  if (sort !== 'manual')
+    filtered.sort(
+      sort === 'az'
+        ? (a, b) =>
+            (a.title || a.url).localeCompare(b.title || b.url, chrome.i18n.getUILanguage(), {
+              numeric: true,
+            })
+        : (a, b) => (sort === 'old' ? 1 : -1) * ((a.dateAdded || 0) - (b.dateAdded || 0)),
+    );
+  organizer.setItems(filtered);
   const folder = tree.byId.get(scope);
   const heading = folder
     ? folderName(folder)
@@ -359,10 +374,12 @@ async function submit(event) {
   }
 }
 async function reload() {
+  if (organizer.active) return;
+  clearTimeout(reloadTimer);
   const seq = ++version;
   try {
     const [[root], ids] = await Promise.all([chrome.bookmarks.getTree(), capturedIds()]);
-    if (seq !== version) return;
+    if (seq !== version || organizer.active) return;
     const first = !tree;
     tree = indexTree(root);
     captures = new Set(ids.filter((id) => tree.byId.has(id)));
@@ -385,6 +402,7 @@ function scheduleReload() {
 }
 function init() {
   localize();
+  organizer.bind();
   $('#sort').value = sort;
   $('#clear-search').hidden = true;
   $('#heading').textContent = t('loading');

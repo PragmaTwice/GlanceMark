@@ -19,6 +19,7 @@ export function renderNavigation({ tree, captures, scope, expanded, navigate }) 
   function branch(folder) {
     const wrapper = make('div'),
       row = make('div', 'folder-row');
+    if (!folder.managed) row.dataset.folderId = folder.id;
     const children = (folder.children || []).filter((child) => child.url === undefined);
     if (children.length) {
       const twist = button('twist', 'chevron');

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { checkOrganizing } from './organize.js';
 
 async function until(check, message) {
   const deadline = Date.now() + 10000;
@@ -293,6 +294,7 @@ async function main() {
       await page.screenshot({ path: process.env.GLANCEMARK_SCREENSHOT });
     console.log('PASS YouTube thumbnail fallback, video filter and cached covers after reload');
     await checkScrolling(page);
+    await checkOrganizing(page, until);
     assert.deepEqual(errors, []);
     console.log('PASS URL invalidation, deletion cleanup, native folder and bookmark creation');
   } finally {

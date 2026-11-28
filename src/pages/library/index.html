@@ -96,6 +96,7 @@
               <label class="sort"
                 ><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#sort"></use></svg
                 ><select id="sort" data-label="sortBy">
+                  <option value="manual" data-i18n="bookmarkOrder"></option>
                   <option value="new" data-i18n="newest"></option>
                   <option value="old" data-i18n="oldest"></option>
                   <option value="az" data-i18n="alphabetical"></option></select
@@ -121,6 +122,32 @@
       </main>
     </div>
     <div id="card-menu" class="card-menu" hidden></div>
+    <div id="selection-bar" class="selection-bar" hidden>
+      <span id="selected-count" role="status"></span>
+      <span class="drag-help" data-i18n="dragHelp"></span>
+      <button
+        type="button"
+        id="choose-destination"
+        class="secondary"
+        data-i18n="moveToFolder"
+      ></button>
+      <button type="button" id="clear-selection" class="icon-button" data-label="clearSelection">
+        <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+      </button>
+    </div>
+    <dialog id="move-dialog">
+      <form id="move-form" class="dialog-body">
+        <h2 data-i18n="moveToFolder"></h2>
+        <label class="field"
+          ><span data-i18n="folder"></span
+          ><select id="move-folder" required></select
+        ></label>
+        <div class="actions">
+          <button type="button" class="secondary close-dialog" data-i18n="cancel"></button>
+          <button type="submit" class="primary" data-i18n="move"></button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="editor">
       <form id="editor-form" class="dialog-body">
         <div class="dialog-head">
