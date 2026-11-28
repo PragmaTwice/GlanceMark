@@ -1,21 +1,27 @@
 import { moveBookmarks } from '../../shared/move-bookmarks.js';
-import { $, t, label, make, folderName, folderOptions } from '../../shared/ui.js';
+import { webUrl } from '../../shared/model.js';
+import { $, t, countText, label, make, folderName, folderOptions } from '../../shared/ui.js';
 
-export function createOrganizer({ getTree, useBookmarkOrder, refresh, toast }) {
+const MANY_TABS = 15;
+
+export function createOrganizer({ getTree, useBookmarkOrder, refresh, confirmAction, toast }) {
   const selected = new Set();
   let items = [],
     rangeStart,
     drag,
     marker,
     expandTimer,
-    moving = false;
+    busy = false;
 
   function updateBar() {
     const count = drag ? drag.ids.length : selected.size;
     $('#selection-bar').hidden = count === 0;
     $('#selected-count').textContent = t('selectedCount', count);
-    $('#choose-destination').disabled = moving;
-    $('#clear-selection').disabled = moving;
+    $('#choose-destination').disabled = busy;
+    $('#clear-selection').disabled = busy;
+    $('#delete-selection').disabled = busy;
+    $('#open-selection').disabled =
+      busy || !Array.from(selected).some((id) => webUrl(getTree()?.byId.get(id)?.url));
   }
   function paintCard(card) {
     const checked = selected.has(card.dataset.bookmarkId);
@@ -32,7 +38,7 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, toast }) {
     updateSelection();
   }
   function select(id, range) {
-    if (moving) return;
+    if (busy) return;
     const start = range ? items.findIndex((item) => item.id === rangeStart) : -1;
     if (start !== -1) {
       const end = items.findIndex((item) => item.id === id);
@@ -99,13 +105,24 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, toast }) {
       after,
     };
   }
-  async function move(ids, target) {
-    if (!ids.length || moving) return;
-    moving = true;
+  async function runAction(action) {
+    if (busy) return;
+    busy = true;
     $('#results').setAttribute('aria-busy', 'true');
     endDrag();
     try {
-      const result = await navigator.locks.request('glancemark-bookmark-move', () =>
+      await action();
+    } catch {
+      toast(t('error'));
+    } finally {
+      busy = false;
+      updateBar();
+      await refresh();
+    }
+  }
+  function move(ids, target) {
+    return runAction(async () => {
+      const result = await navigator.locks.request('glancemark-bookmark-write', () =>
         moveBookmarks(ids, target),
       );
       if (result.ok) {
@@ -115,13 +132,60 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, toast }) {
           toast(t('orderSaved'));
         } else toast(t('movedTo', folderName(getTree().byId.get(target.parentId))));
       } else toast(t('moveIncomplete', result.completed, ids.length));
-    } catch {
-      toast(t('error'));
-    } finally {
-      moving = false;
-      updateBar();
-      await refresh();
+    });
+  }
+  async function forEachBookmark(ids, action) {
+    let completed = 0;
+    for (const id of ids) {
+      try {
+        const [node] = await chrome.bookmarks.get(id);
+        if (node.url && !node.unmodifiable && (await action(node))) completed++;
+      } catch {
+        // A native bookmark may disappear or become inaccessible after selection.
+      }
     }
+    return completed;
+  }
+  function openSelection() {
+    const ids = selectedIds();
+    const eligible = ids.filter((id) => webUrl(getTree().byId.get(id)?.url));
+    const open = () =>
+      runAction(async () => {
+        const done = await forEachBookmark(eligible, async (node) => {
+          if (!webUrl(node.url)) return false;
+          await chrome.tabs.create({ url: node.url, active: false });
+          return true;
+        });
+        toast(t('tabsOpened', done, ids.length));
+      });
+    if (eligible.length >= MANY_TABS) {
+      confirmAction('openTabs', t('confirmOpenTabs', eligible.length), 'openTabs', false, open);
+    } else void open();
+  }
+  function deleteSelection() {
+    // Bind the confirmation to these exact native IDs, even if the collection changes meanwhile.
+    const ids = selectedIds();
+    confirmAction(
+      'deleteSelected',
+      t('confirmDeleteSelected', countText(ids.length, 'bookmark')),
+      'remove',
+      true,
+      () =>
+        runAction(async () => {
+          const done = await navigator.locks.request('glancemark-bookmark-write', () =>
+            forEachBookmark(ids, async (node) => {
+              await chrome.bookmarks.remove(node.id);
+              selected.delete(node.id);
+              return true;
+            }),
+          );
+          toast(
+            done === ids.length
+              ? t('deletedBookmarks', countText(done, 'bookmark'))
+              : t('deleteIncomplete', done, ids.length),
+          );
+        }),
+    );
   }
   function bind() {
     const results = $('#results');
@@ -140,7 +204,7 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, toast }) {
     );
     results.addEventListener('dragstart', (event) => {
       const card = event.target.closest('.card[draggable="true"]');
-      if (!card || moving) {
+      if (!card || busy) {
         event.preventDefault();
         return;
       }
@@ -191,6 +255,8 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, toast }) {
       }
     });
     $('#clear-selection').onclick = clearSelection;
+    $('#delete-selection').onclick = deleteSelection;
+    $('#open-selection').onclick = openSelection;
     $('#choose-destination').onclick = () => {
       folderOptions($('#move-folder'), getTree());
       $('#move-folder').selectedIndex = -1;
@@ -209,7 +275,7 @@ export function createOrganizer({ getTree, useBookmarkOrder, refresh, toast }) {
     setItems,
     clearSelection,
     get active() {
-      return moving || !!drag;
+      return busy || !!drag;
     },
   };
 }

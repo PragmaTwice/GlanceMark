@@ -83,6 +83,28 @@
   },
   "moveToFolder": { "message": "Move to folder" },
   "move": { "message": "Move" },
+  "openTabs": { "message": "Open tabs" },
+  "confirmOpenTabs": {
+    "message": "Open $count$ background tabs in this window?",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "tabsOpened": {
+    "message": "Opened $done$ of $total$ selected bookmarks in background tabs.",
+    "placeholders": { "done": { "content": "$1" }, "total": { "content": "$2" } }
+  },
+  "deleteSelected": { "message": "Delete selected bookmarks" },
+  "confirmDeleteSelected": {
+    "message": "Delete $bookmarks$ from Chrome? Their saved covers on this device will also be removed.",
+    "placeholders": { "bookmarks": { "content": "$1" } }
+  },
+  "deletedBookmarks": {
+    "message": "Deleted $bookmarks$.",
+    "placeholders": { "bookmarks": { "content": "$1" } }
+  },
+  "deleteIncomplete": {
+    "message": "Deleted $done$ of $total$ selected bookmarks. Review the remaining selection.",
+    "placeholders": { "done": { "content": "$1" }, "total": { "content": "$2" } }
+  },
   "clearSelection": { "message": "Clear selection" },
   "dragHelp": { "message": "Drop beside a bookmark in the same folder, or onto a folder." },
   "orderSaved": { "message": "Bookmark order saved" },

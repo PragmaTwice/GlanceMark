@@ -42,6 +42,7 @@ const organizer = createOrganizer({
     localStorage.setItem('sort', sort);
   },
   refresh: reload,
+  confirmAction,
   toast,
 });
 const cards = createCards({
@@ -439,6 +440,7 @@ function init() {
   $('#address').oninput = () => $('#address').setCustomValidity('');
   $('#confirm-action').onclick = async () => {
     $('#confirm-action').disabled = true;
+    $('#confirm .close-dialog').disabled = true;
     try {
       await confirmTask();
     } catch (error) {
@@ -446,8 +448,12 @@ function init() {
     } finally {
       $('#confirm').close();
       $('#confirm-action').disabled = false;
+      $('#confirm .close-dialog').disabled = false;
     }
   };
+  $('#confirm').addEventListener('cancel', (event) => {
+    if ($('#confirm-action').disabled) event.preventDefault();
+  });
   document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('#card-menu,.options')) closeMenu();
   });

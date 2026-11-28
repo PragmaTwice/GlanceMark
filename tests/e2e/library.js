@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { checkOrganizing } from './organize.js';
+import { checkBulkActions } from './bulk-actions.js';
 
 async function until(check, message) {
   const deadline = Date.now() + 10000;
@@ -295,6 +296,7 @@ async function main() {
     console.log('PASS YouTube thumbnail fallback, video filter and cached covers after reload');
     await checkScrolling(page);
     await checkOrganizing(page, until);
+    await checkBulkActions(page, origin, until);
     assert.deepEqual(errors, []);
     console.log('PASS URL invalidation, deletion cleanup, native folder and bookmark creation');
   } finally {
