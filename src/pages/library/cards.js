@@ -5,6 +5,7 @@ import { t, make, icon, button, label, request } from '../../shared/ui.js';
 export function createCards({
   isCaptured,
   showMenu,
+  openSiteSettings,
   toast,
   onPermissionChanged,
   prepareCard,
@@ -90,11 +91,12 @@ export function createCards({
     Object.assign(data, { actions, badge });
   }
   function displayBlob(el, record) {
-    if (!el.isConnected || !record?.blob) return;
+    if (!el.isConnected || !record?.blob || assets.has(el)) return;
     const { cover, badge } = cardData.get(el),
       img = make('img');
     const url = URL.createObjectURL(record.blob);
     assets.set(el, url);
+    el.querySelector('.cover-action')?.remove();
     img.alt = '';
     img.draggable = false;
     img.src = url;
@@ -112,28 +114,35 @@ export function createCards({
         return;
       }
       const res = await request({ type: 'getCover', id: item.id, url: item.url, retry });
-      if (!el.isConnected) return;
+      if (!el.isConnected || assets.has(el)) return;
       if (res.status === 'ready') {
         const record = await getCover(item.id);
         if (record?.url === item.url) displayBlob(el, record);
         return;
       }
-      if (res.status === 'unsupported') return;
+      if (res.status === 'unsupported' || res.status === 'cancelled') return;
+      const paused = res.status === 'paused';
       const grant = res.status === 'permission',
-        key = grant ? 'getCover' : 'retryCover';
+        key = paused ? 'siteCoverSettings' : grant ? 'getCover' : 'retryCover';
       const b = button('cover-action', grant ? 'image' : 'refresh', t(key));
       b.title = grant
         ? t('getCoverHint', siteName(res.origin))
-        : t(res.status === 'absent' ? 'noCover' : 'coverFailed');
+        : t(paused ? 'sitePausedHint' : res.status === 'absent' ? 'noCover' : 'coverFailed');
       b.onclick = async () => {
         b.disabled = true;
         try {
-          if (grant && !(await chrome.permissions.request({ origins: [res.origin] }))) {
-            toast(t('permissionDenied'));
+          if (paused || (grant && !res.imageHost)) {
+            await openSiteSettings(item.url);
             return;
           }
-          if (grant) onPermissionChanged();
-          else await loadCover(el, true);
+          if (grant) {
+            if (!(await chrome.permissions.request({ origins: [res.origin] }))) {
+              toast(t('permissionDenied'));
+              return;
+            }
+            await request({ type: 'resumeSite', origin: new URL(item.url).origin });
+            onPermissionChanged();
+          } else await loadCover(el, true);
         } catch {
           toast(t('error'));
         } finally {
@@ -148,6 +157,13 @@ export function createCards({
   return {
     card,
     activate,
+    async showFilled(id) {
+      const el = document.querySelector('.card[data-bookmark-id="' + CSS.escape(id) + '"]');
+      const data = cardData.get(el);
+      if (!data?.actions || assets.has(el)) return;
+      const record = await getCover(id);
+      if (record?.url === data.item.url) displayBlob(el, record);
+    },
     release(el) {
       observer.unobserve(el);
       const url = assets.get(el);

@@ -195,6 +195,28 @@
         </div>
       </div>
     </dialog>
+    <dialog id="site-settings" aria-labelledby="site-title" aria-describedby="site-origin">
+      <form id="site-form" class="dialog-body">
+        <div class="dialog-head">
+          <h2 id="site-title" data-i18n="siteCoverSettings"></h2>
+          <button type="button" class="icon-button close-dialog" data-label="close">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <p id="site-origin"></p>
+        <label class="session-choice"
+          ><input type="checkbox" id="use-session" aria-describedby="session-hint" />
+          <span data-i18n="useSession"></span
+        ></label>
+        <p id="session-hint" data-i18n="sessionHint"></p>
+        <p id="site-paused" data-i18n="sitePausedHint" hidden></p>
+        <p id="site-error" class="form-error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" class="secondary close-dialog" data-i18n="cancel"></button>
+          <button type="submit" class="primary" id="site-save" data-i18n="save"></button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="help">
       <div class="dialog-body">
         <div class="dialog-head">

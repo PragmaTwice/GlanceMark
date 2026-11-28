@@ -19,7 +19,7 @@
     "service_worker": "background/index.js",
     "type": "module"
   },
-  "permissions": ["bookmarks", "activeTab", "offscreen"],
+  "permissions": ["bookmarks", "activeTab", "offscreen", "storage"],
   "host_permissions": ["https://i.ytimg.com/*"],
   "optional_host_permissions": ["http://*/*", "https://*/*"],
   "chrome_url_overrides": {

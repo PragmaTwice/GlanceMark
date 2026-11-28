@@ -9,6 +9,7 @@ import { chromium } from 'playwright-core';
 import { checkOrganizing } from './organize.js';
 import { checkBulkActions } from './bulk-actions.js';
 import { checkScrolling } from './scrolling.js';
+import { checkSiteSessions } from './site-sessions.js';
 
 async function until(check, message) {
   const deadline = Date.now() + 10000;
@@ -241,6 +242,7 @@ async function main() {
     await checkScrolling(page);
     await checkOrganizing(page, until);
     await checkBulkActions(page, origin, until);
+    await checkSiteSessions(ctx, page, until, pixels);
     assert.deepEqual(errors, []);
     console.log('PASS URL invalidation, deletion cleanup, native folder and bookmark creation');
   } finally {

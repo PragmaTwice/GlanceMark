@@ -2,7 +2,8 @@ import { createCards } from './cards.js';
 import { createCardLayout } from './card-layout.js';
 import { createOrganizer } from './organize.js';
 import { renderNavigation } from './navigation.js';
-import { webUrl, isVideo, indexTree, defaultFolder } from '../../shared/model.js';
+import { webUrl, youtubeId, isVideo, indexTree, defaultFolder } from '../../shared/model.js';
+import { createSiteSettings } from './site-settings.js';
 import { capturedIds } from '../../shared/cache.js';
 import {
   $,
@@ -43,9 +44,11 @@ const organizer = createOrganizer({
   confirmAction,
   toast,
 });
+const openSiteSettings = createSiteSettings(results, toast);
 const cards = createCards({
   isCaptured: (id) => captures.has(id),
   showMenu,
+  openSiteSettings,
   toast,
   onPermissionChanged: results,
   prepareCard: organizer.prepareCard,
@@ -138,6 +141,8 @@ function showMenu(el, item) {
   }
   menu.replaceChildren();
   if (!item.managed) action('editBookmark', 'edit', () => edit('edit', item));
+  if (webUrl(item.url) && !youtubeId(item.url))
+    action('siteCoverSettings', 'web', () => openSiteSettings(item.url));
   if (captures.has(item.id))
     action('autoCover', 'refresh', () =>
       confirmAction(
@@ -448,10 +453,31 @@ function init() {
     chrome.bookmarks[event].addListener(scheduleReload);
   chrome.runtime.onMessage.addListener((m) => {
     if (m.type === 'coverChanged') scheduleReload();
+    if (m.type === 'coverFilled') cards.showFilled(m.id);
+    if (m.type === 'sitePaused') {
+      toast(t('sitePausedNotice', m.origin));
+      results();
+    }
   });
   chrome.permissions.onAdded.addListener(scheduleReload);
+  chrome.permissions.onRemoved.addListener(scheduleReload);
+  let wakeTimer;
+  const wakeSessions = () => {
+    clearTimeout(wakeTimer);
+    wakeTimer = setTimeout(() => request({ type: 'wakeSessions' }).catch(() => {}), 80);
+  };
+  chrome.tabs.getCurrent().then((tab) => {
+    if (!tab) return;
+    chrome.tabs.onActivated.addListener(({ tabId }) => {
+      if (tabId === tab.id) wakeSessions();
+    });
+    if (tab.active && !document.hidden) wakeSessions();
+  });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') scheduleReload();
+    if (document.visibilityState === 'visible') {
+      wakeSessions();
+      scheduleReload();
+    }
   });
   reload();
 }

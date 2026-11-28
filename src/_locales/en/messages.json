@@ -235,6 +235,20 @@
   "retryCover": {
     "message": "Retry cover"
   },
+  "siteCoverSettings": { "message": "Site cover settings" },
+  "useSession": { "message": "Use Chrome session for this site" },
+  "sessionHint": {
+    "message": "Allow Chrome to send this site its cookies, including sign-in cookies, when fetching covers. Turning this on fills missing covers for existing bookmarks on this site."
+  },
+  "sitePausedHint": {
+    "message": "The site declined a cover request. Open it in Chrome to check access, then return here to resume."
+  },
+  "sitePausedNotice": {
+    "message": "Cover requests paused for $site$. Check Site cover settings.",
+    "placeholders": { "site": { "content": "$1" } }
+  },
+  "resumeCovers": { "message": "Resume covers" },
+  "siteRateLimited": { "message": "This site asked GlanceMark to slow down. Try again later." },
   "autoCover": {
     "message": "Restore automatic cover"
   },
@@ -286,7 +300,7 @@
     "message": "Automatic covers"
   },
   "helpAutoText": {
-    "message": "YouTube videos use their original thumbnails. For other sites, choose “Get cover” and allow access to that site. If it stores images on a separate host, allow that image host as well."
+    "message": "Choose “Get cover” to allow access to a site. To change whether covers use your Chrome session, open any bookmark’s menu and choose “Site cover settings.” Separate image hosts require their own access. YouTube uses its public thumbnails."
   },
   "helpCapture": {
     "message": "Choose your own frame"

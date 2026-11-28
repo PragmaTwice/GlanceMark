@@ -886,6 +886,19 @@ dialog p {
   display: flex;
   gap: 12px;
 }
+#site-origin {
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.session-choice {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+}
+.session-choice input {
+  accent-color: var(--green);
+}
 .guide-row > .icon {
   color: var(--green);
   margin-top: 3px;
