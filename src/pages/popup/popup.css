@@ -1,0 +1,80 @@
+body {
+  width: 328px;
+  background: #fcfcf8;
+}
+.pop-header {
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--line);
+  background: #f1f4eb;
+}
+.pop-header .brand-mark {
+  width: 29px;
+  height: 29px;
+}
+.pop-header .wordmark {
+  font-size: 24px;
+}
+.pop-main {
+  padding: 20px;
+}
+.pop-main h1 {
+  font: 27px/1.18 var(--serif);
+  letter-spacing: -1px;
+  margin-bottom: 16px;
+}
+.page-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+}
+.page-identity > .icon {
+  color: var(--green);
+}
+.page-identity div {
+  min-width: 0;
+}
+.page-identity strong,
+.page-identity span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.page-identity span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pop-main p {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 13px 0;
+}
+.pop-main p:empty {
+  display: none;
+}
+.field {
+  margin-bottom: 14px;
+}
+footer {
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  padding: 7px 16px;
+  position: relative;
+}
+footer .quiet {
+  justify-content: flex-start;
+}
+footer > .icon {
+  position: absolute;
+  right: 22px;
+  color: var(--muted);
+  width: 15px;
+}
+#pop-message.error {
+  color: #9b4132;
+}

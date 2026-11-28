@@ -1,0 +1,29 @@
+{
+  "name": "glancemark",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local-first visual library for native Chrome bookmarks.",
+  "type": "module",
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "packageManager": "npm@11.20.0",
+  "scripts": {
+    "dev": "node --watch-path=src scripts/build.js --dev",
+    "build": "node scripts/build.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test tests/unit/*.test.js",
+    "test:e2e": "node tests/e2e/library.js",
+    "check": "npm run format:check && npm run lint && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "fflate": "0.8.3",
+    "globals": "17.14.0",
+    "playwright-core": "1.65.1",
+    "prettier": "3.10.1"
+  }
+}

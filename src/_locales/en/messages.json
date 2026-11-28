@@ -1,0 +1,383 @@
+{
+  "appName": {
+    "message": "GlanceMark — Visual Bookmarks"
+  },
+  "appDescription": {
+    "message": "Find your Chrome bookmarks by video cover, page image, or a screenshot you choose."
+  },
+  "library": {
+    "message": "Library"
+  },
+  "allBookmarks": {
+    "message": "All bookmarks"
+  },
+  "screenshots": {
+    "message": "Screenshots"
+  },
+  "folders": {
+    "message": "Folders"
+  },
+  "folder": {
+    "message": "Folder"
+  },
+  "newFolder": {
+    "message": "New folder"
+  },
+  "openFolders": {
+    "message": "Open sidebar"
+  },
+  "closeSidebar": {
+    "message": "Close sidebar"
+  },
+  "expand": {
+    "message": "Expand $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "collapse": {
+    "message": "Collapse $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "help": {
+    "message": "How covers work"
+  },
+  "search": {
+    "message": "Search bookmarks"
+  },
+  "clearSearch": {
+    "message": "Clear search"
+  },
+  "addBookmark": {
+    "message": "Add bookmark"
+  },
+  "all": {
+    "message": "All"
+  },
+  "videos": {
+    "message": "Videos"
+  },
+  "webPages": {
+    "message": "Web pages"
+  },
+  "sortBy": {
+    "message": "Sort bookmarks"
+  },
+  "newest": {
+    "message": "Newest first"
+  },
+  "oldest": {
+    "message": "Oldest first"
+  },
+  "alphabetical": {
+    "message": "Title A–Z"
+  },
+  "gridView": {
+    "message": "Grid view"
+  },
+  "listView": {
+    "message": "List view"
+  },
+  "allTypes": {
+    "message": "Filter by type"
+  },
+  "viewMode": {
+    "message": "Display mode"
+  },
+  "more": {
+    "message": "More options for $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "editBookmark": {
+    "message": "Edit bookmark"
+  },
+  "removeBookmark": {
+    "message": "Delete bookmark"
+  },
+  "confirmDelete": {
+    "message": "Delete “$arg1$” from Chrome bookmarks?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "remove": {
+    "message": "Delete"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "save": {
+    "message": "Save changes"
+  },
+  "create": {
+    "message": "Create folder"
+  },
+  "title": {
+    "message": "Title"
+  },
+  "url": {
+    "message": "URL"
+  },
+  "folderName": {
+    "message": "Folder name"
+  },
+  "parentFolder": {
+    "message": "Parent folder"
+  },
+  "noTitle": {
+    "message": "Untitled bookmark"
+  },
+  "noFolderTitle": {
+    "message": "Untitled folder"
+  },
+  "folderBar": {
+    "message": "Bookmarks bar"
+  },
+  "otherFolder": {
+    "message": "Other bookmarks"
+  },
+  "mobileFolder": {
+    "message": "Mobile bookmarks"
+  },
+  "bookmarkOne": {
+    "message": "1 bookmark"
+  },
+  "bookmarkMany": {
+    "message": "$arg1$ bookmarks",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "folderOne": {
+    "message": "1 folder"
+  },
+  "folderMany": {
+    "message": "$arg1$ folders",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "shownOf": {
+    "message": "$arg1$ of $arg2$ bookmarks",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "moreBookmarks": {
+    "message": "Show more"
+  },
+  "video": {
+    "message": "Video"
+  },
+  "screenshot": {
+    "message": "Screenshot"
+  },
+  "siteImage": {
+    "message": "Page image"
+  },
+  "videoImage": {
+    "message": "Video cover"
+  },
+  "getCover": {
+    "message": "Get cover"
+  },
+  "retryCover": {
+    "message": "Retry cover"
+  },
+  "autoCover": {
+    "message": "Restore automatic cover"
+  },
+  "autoConfirm": {
+    "message": "Replace the saved screenshot for “$arg1$” with an automatic cover?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "restore": {
+    "message": "Restore"
+  },
+  "noCover": {
+    "message": "No image available"
+  },
+  "coverFailed": {
+    "message": "Couldn’t load cover"
+  },
+  "noResults": {
+    "message": "No matching bookmarks"
+  },
+  "emptyLibrary": {
+    "message": "Your library starts here"
+  },
+  "emptyLibraryDetail": {
+    "message": "Add a bookmark here or use the star in Chrome. Its cover will appear in this library."
+  },
+  "emptyFolder": {
+    "message": "This folder is empty"
+  },
+  "emptyFolderDetail": {
+    "message": "Save a bookmark to this folder to see it here."
+  },
+  "emptyCapture": {
+    "message": "Your screenshots live here"
+  },
+  "emptyCaptureDetail": {
+    "message": "Open a bookmarked page and choose “Use current view” in the GlanceMark toolbar menu."
+  },
+  "emptyFilter": {
+    "message": "Try a different search or bookmark type."
+  },
+  "clearFilters": {
+    "message": "Clear filters"
+  },
+  "helpAuto": {
+    "message": "Automatic covers"
+  },
+  "helpAutoText": {
+    "message": "YouTube videos use their original thumbnails. For other sites, choose “Get cover” and allow access to that site. If it stores images on a separate host, allow that image host as well."
+  },
+  "helpCapture": {
+    "message": "Choose your own frame"
+  },
+  "helpCaptureText": {
+    "message": "Open a page, pause on the frame you want, and click GlanceMark in the Chrome toolbar. “Use current view” saves the visible area as its cover."
+  },
+  "helpLocal": {
+    "message": "Stored on this device"
+  },
+  "helpLocalText": {
+    "message": "Chrome manages your bookmarks and folders. GlanceMark keeps cover images in this browser profile. Renaming or moving a bookmark keeps its cover. Changing its URL starts a new one."
+  },
+  "close": {
+    "message": "Close"
+  },
+  "bookmarkSaved": {
+    "message": "Bookmark saved"
+  },
+  "folderCreated": {
+    "message": "Folder created"
+  },
+  "bookmarkDeleted": {
+    "message": "Bookmark deleted"
+  },
+  "permissionDenied": {
+    "message": "Site access was not granted. You can try again with Get cover."
+  },
+  "invalidUrl": {
+    "message": "Enter a full http:// or https:// URL."
+  },
+  "error": {
+    "message": "Something went wrong. Please try again."
+  },
+  "libraryError": {
+    "message": "Couldn’t open your bookmarks"
+  },
+  "reload": {
+    "message": "Try again"
+  },
+  "openLibrary": {
+    "message": "Open library"
+  },
+  "useView": {
+    "message": "Use current view"
+  },
+  "saveAndCapture": {
+    "message": "Bookmark & capture"
+  },
+  "captureDescription": {
+    "message": "Use the visible part of this page as its bookmark cover."
+  },
+  "newCaptureDescription": {
+    "message": "Save this page to Chrome bookmarks with the current view as its cover."
+  },
+  "chooseBookmark": {
+    "message": "Choose bookmark"
+  },
+  "captureSaved": {
+    "message": "Screenshot saved"
+  },
+  "saving": {
+    "message": "Saving…"
+  },
+  "unsupportedPage": {
+    "message": "Open a web page to save its cover."
+  },
+  "tabChanged": {
+    "message": "The active page changed. Open GlanceMark again on the page you want."
+  },
+  "missingBookmark": {
+    "message": "This bookmark has changed or was removed."
+  },
+  "captureFailed": {
+    "message": "Chrome couldn’t capture this tab. Reopen GlanceMark on the page and try again."
+  },
+  "coverReset": {
+    "message": "Automatic cover restored"
+  },
+  "openUnsupported": {
+    "message": "Chrome can’t open this type of link from the library."
+  },
+  "unavailable": {
+    "message": "Open GlanceMark from Chrome’s bookmark manager after loading the extension."
+  },
+  "openBookmark": {
+    "message": "Open $arg1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "brandHome": {
+    "message": "GlanceMark library"
+  },
+  "unnamedSite": {
+    "message": "Bookmark"
+  },
+  "loading": {
+    "message": "Loading bookmarks…"
+  },
+  "editPartial": {
+    "message": "Title and URL saved. The bookmark could not be moved."
+  },
+  "site": {
+    "message": "Website"
+  },
+  "getCoverHint": {
+    "message": "Allow $arg1$ to read a preview image. This applies to bookmarks from that site.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageCapture": {
+    "message": "Bookmark cover"
+  },
+  "localeTag": {
+    "message": "en",
+    "description": "BCP 47 language tag for the displayed translation."
+  }
+}

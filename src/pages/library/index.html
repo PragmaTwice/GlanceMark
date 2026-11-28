@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GlanceMark</title>
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="stylesheet" href="/shared/base.css" />
+    <link rel="stylesheet" href="library.css" />
+    <script type="module" src="index.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <div id="shade" hidden></div>
+      <aside class="sidebar" id="sidebar">
+        <div class="brand-row">
+          <button type="button" id="home" class="brand" data-label="brandHome">
+            <img class="brand-mark" src="/assets/mark.svg" alt="" /><span class="wordmark"
+              >GlanceMark<span class="brand-dot">.</span></span
+            ></button
+          ><button
+            type="button"
+            id="close-side"
+            class="icon-button mobile"
+            data-label="closeSidebar"
+          >
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <nav class="sidebar-scroll" data-label="library">
+          <div class="nav-label" data-i18n="library"></div>
+          <div id="library-links"></div>
+          <div class="folder-heading">
+            <span class="nav-label" data-i18n="folders"></span
+            ><button type="button" id="new-folder" class="icon-button small" data-label="newFolder">
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg>
+            </button>
+          </div>
+          <div id="tree"></div>
+        </nav>
+        <div class="sidebar-foot">
+          <button type="button" id="guide" class="quiet" data-label="help">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#help"></use></svg
+            ><span data-i18n="help"></span>
+          </button>
+        </div>
+      </aside>
+      <main>
+        <header class="topbar">
+          <button type="button" id="open-side" class="mobile icon-button" data-label="openFolders">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg>
+          </button>
+          <div class="search">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg
+            ><input
+              type="search"
+              id="search"
+              data-placeholder="search"
+              data-label="search"
+              autocomplete="off"
+              spellcheck="false"
+            /><kbd id="search-key">/</kbd
+            ><button
+              type="button"
+              id="clear-search"
+              class="icon-button small"
+              data-label="clearSearch"
+            >
+              <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+            </button>
+          </div>
+          <button type="button" id="add" class="primary" data-label="addBookmark">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#plus"></use></svg
+            ><span data-i18n="addBookmark"></span>
+          </button>
+        </header>
+        <section class="content">
+          <header class="collection-head">
+            <div class="collection-text">
+              <div class="breadcrumb" id="crumb"></div>
+              <h1 id="heading"></h1>
+              <p id="summary"></p>
+            </div>
+            <div class="cover-art" aria-hidden="true">
+              <div class="print back-print"></div>
+              <div class="print mid-print"><i></i></div>
+              <div class="print front-print">
+                <div class="landscape"><i></i><b></b><em></em></div>
+                <div class="print-lines"></div>
+              </div>
+            </div>
+          </header>
+          <div class="toolbar">
+            <div id="filters" class="filters" role="group" data-label="allTypes"></div>
+            <div class="display-tools">
+              <label class="sort"
+                ><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#sort"></use></svg
+                ><select id="sort" data-label="sortBy">
+                  <option value="new" data-i18n="newest"></option>
+                  <option value="old" data-i18n="oldest"></option>
+                  <option value="az" data-i18n="alphabetical"></option></select
+                ><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#down"></use></svg
+              ></label>
+              <span class="divider"></span>
+              <div class="switch" role="group" data-label="viewMode">
+                <button type="button" id="grid" class="icon-button" data-label="gridView">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/assets/icons.svg#library"></use>
+                  </svg></button
+                ><button type="button" id="list" class="icon-button" data-label="listView">
+                  <svg class="icon" aria-hidden="true">
+                    <use href="/assets/icons.svg#list"></use>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div id="results" class="results" aria-busy="true"></div>
+          <div class="pagination" id="pagination" hidden>
+            <span id="progress"></span
+            ><button
+              type="button"
+              id="load-more"
+              class="secondary"
+              data-i18n="moreBookmarks"
+            ></button>
+          </div>
+        </section>
+      </main>
+    </div>
+    <div id="card-menu" class="card-menu" hidden></div>
+    <dialog id="editor">
+      <form id="editor-form" class="dialog-body">
+        <div class="dialog-head">
+          <h2 id="editor-title"></h2>
+          <button type="button" class="icon-button close-dialog" data-label="close">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <label class="field"
+          ><span id="name-label"></span><input id="name" type="text" required
+        /></label>
+        <label class="field" id="url-field"
+          ><span data-i18n="url"></span
+          ><input
+            id="address"
+            type="text"
+            inputmode="url"
+            autocomplete="url"
+            placeholder="https://"
+        /></label>
+        <label class="field"
+          ><span id="folder-label"></span
+          ><select id="parent"></select
+        ></label>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="button" class="secondary close-dialog" data-i18n="cancel"></button
+          ><button id="submit" class="primary" type="submit"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="confirm">
+      <div class="dialog-body">
+        <h2 id="confirm-title"></h2>
+        <p id="confirm-message"></p>
+        <div class="actions">
+          <button type="button" class="secondary close-dialog" data-i18n="cancel"></button
+          ><button id="confirm-action" type="button" class="primary"></button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="help">
+      <div class="dialog-body">
+        <div class="dialog-head">
+          <h2 data-i18n="help"></h2>
+          <button type="button" class="icon-button close-dialog" data-label="close">
+            <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#close"></use></svg>
+          </button>
+        </div>
+        <div class="guide-row">
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#image"></use></svg>
+          <div>
+            <h3 data-i18n="helpAuto"></h3>
+            <p data-i18n="helpAutoText"></p>
+          </div>
+        </div>
+        <div class="guide-row">
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#camera"></use></svg>
+          <div>
+            <h3 data-i18n="helpCapture"></h3>
+            <p data-i18n="helpCaptureText"></p>
+          </div>
+        </div>
+        <div class="guide-row">
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bookmark"></use></svg>
+          <div>
+            <h3 data-i18n="helpLocal"></h3>
+            <p data-i18n="helpLocalText"></p>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <div id="toast" class="toast" role="status" hidden></div>
+  </body>
+</html>

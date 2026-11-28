@@ -1,0 +1,168 @@
+:root {
+  color-scheme: light;
+  font:
+    14px/1.5 'Segoe UI',
+    Arial,
+    sans-serif;
+  color: #25392f;
+  background: #fcfcf8;
+  --ink: #25392f;
+  --muted: #65736a;
+  --green: #275640;
+  --line: #dde2d7;
+  --tint: #edf1e8;
+  --white: #fff;
+  --serif: Georgia, 'Times New Roman', serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font: inherit;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  color: inherit;
+  border: 0;
+  background: none;
+}
+button:disabled {
+  opacity: 0.56;
+  cursor: wait;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #6c997a;
+  outline-offset: 3px;
+}
+button {
+  touch-action: manipulation;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  pointer-events: none;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  color: #244b39;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+}
+.wordmark {
+  font: 600 24px/1 var(--serif);
+  letter-spacing: -1.9px;
+}
+.brand-dot {
+  color: #8ca477;
+}
+.primary,
+.secondary,
+.quiet,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.primary,
+.secondary {
+  min-height: 39px;
+  padding: 8px 15px;
+}
+.primary {
+  background: var(--green);
+  color: white;
+  border: 1px solid #204a37;
+}
+.primary:hover {
+  background: #1d4531;
+}
+.secondary {
+  border: 1px solid #d2dace;
+  background: #fff;
+}
+.secondary:hover,
+.icon-button:hover,
+.quiet:hover {
+  background: #edf1e9;
+}
+.quiet {
+  padding: 9px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.icon-button {
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  color: var(--muted);
+}
+.small {
+  width: 27px;
+  height: 27px;
+}
+.small .icon {
+  width: 15px;
+  height: 15px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.field input,
+.field select {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #cdd7ca;
+  border-radius: 7px;
+  background: white;
+  color: var(--ink);
+  padding: 9px 10px;
+  font-weight: 400;
+}
+.field select {
+  height: 41px;
+}
+.full {
+  width: 100%;
+}
+.form-error {
+  color: #a2392a;
+  font-size: 13px;
+}
+button:disabled:hover {
+  filter: none;
+}

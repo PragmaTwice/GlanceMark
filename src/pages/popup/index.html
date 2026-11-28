@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GlanceMark</title>
+    <link rel="stylesheet" href="/shared/base.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="index.js"></script>
+  </head>
+  <body>
+    <header class="pop-header">
+      <div class="brand">
+        <img class="brand-mark" src="/assets/mark.svg" alt="" /><span class="wordmark"
+          >GlanceMark<span class="brand-dot">.</span></span
+        >
+      </div>
+    </header>
+    <main class="pop-main">
+      <h1 data-i18n="pageCapture"></h1>
+      <div id="page-block" hidden>
+        <div class="page-identity">
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#web"></use></svg>
+          <div><strong id="page-title"></strong><span id="page-domain"></span></div>
+        </div>
+        <p id="description"></p>
+        <label class="field" id="choice-field"
+          ><span id="choice-label"></span
+          ><select id="choice"></select
+        ></label>
+        <button type="button" id="capture" class="primary full" data-label="useView">
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#camera"></use></svg
+          ><span data-i18n="useView"></span>
+        </button>
+      </div>
+      <p id="pop-message" role="status"></p>
+    </main>
+    <footer>
+      <button type="button" id="open-library" class="quiet full" data-label="openLibrary">
+        <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#library"></use></svg
+        ><span data-i18n="openLibrary"></span></button
+      ><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow"></use></svg>
+    </footer>
+  </body>
+</html>
